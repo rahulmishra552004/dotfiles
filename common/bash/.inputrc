@@ -1,0 +1,17 @@
+# Preserve the system Readline defaults.
+$include /etc/inputrc
+
+$if Bash
+set editing-mode vi
+
+set keymap vi-insert
+"jk": vi-movement-mode
+"\C-h": backward-kill-word
+
+set keymap vi-command
+"H": vi-first-print
+"L": end-of-line
+"J": "5j"
+"K": "5k"
+
+$endif
