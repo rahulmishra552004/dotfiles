@@ -24,6 +24,7 @@ Reboot after installation. Choose Hyprland at login. The left Alt and Windows ke
 ### Check after login
 
 ```bash
+./verify-arch.py
 hyprctl configerrors
 systemctl --user --failed
 systemctl --user is-active hypridle sora-{arch,stats,monitor} sora-clipboard@{image,text}
