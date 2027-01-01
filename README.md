@@ -21,6 +21,20 @@ It enables SDDM, NetworkManager, Bluetooth, time sync, periodic TRIM, audio, Hyp
 
 Reboot after installation. Choose Hyprland at login. The left Alt and Windows keys swap roles. Use physical left Alt + K for Kitty with tmux, Alt + R for the launcher and Alt + Y for Yazi. Open Neovim online and let Mason and Treesitter finish downloading language servers and parsers. Check :Mason and :checkhealth if needed.
 
+### Save and restore workspaces
+
+Use physical left Alt for Super with this keyboard layout.
+
+| Shortcut | Action |
+| --- | --- |
+| Super + Ctrl + S | Save open windows across workspaces and all sessions on the default tmux server. |
+| Super + Ctrl + R | Restore the latest save after logging in. |
+| Super + Ctrl + Shift + R | Cycle display power, including while locked. |
+
+The [session helper](arch/sora/.local/bin/sora-session) uses tmux-resurrect to restore missing sessions and reconnect Kitty windows to them. Other applications reopen on a best-effort basis. Exact tiling, unsaved work and running processes may be lost. Save documents separately before restarting.
+
+Each manual save replaces the previous workspace snapshot. It can include terminal history. Keep `~/.local/state/sora-session/` private and outside the repository.
+
 ### Check after login
 
 ```bash

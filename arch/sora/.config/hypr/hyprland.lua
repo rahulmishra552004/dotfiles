@@ -293,6 +293,8 @@ local closeWindowBind = hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + Y", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
+-- Refresh displays manually, including at the lock screen.
+hl.bind(mainMod .. " + CTRL + SHIFT + R", hl.dsp.exec_cmd([[hyprctl dispatch 'hl.dsp.dpms({action = "off"})'; sleep 0.5; hyprctl dispatch 'hl.dsp.dpms({action = "on"})']]), { locked = true })
 hl.window_rule({
     name = "sora-network",
     match = { class = "sora-network" },
@@ -409,6 +411,8 @@ end
 
 -- Sora desktop tools
 local soraBin = os.getenv("HOME") .. "/.local/bin/sora-"
+hl.bind(mainMod .. " + CTRL + S", hl.dsp.exec_cmd(soraBin .. "session save"))
+hl.bind(mainMod .. " + CTRL + R", hl.dsp.exec_cmd(soraBin .. "session restore"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(soraBin .. "volume"))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(soraBin .. "power"))
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.window.float({ action = "toggle" }))

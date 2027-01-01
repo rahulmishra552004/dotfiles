@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+import fcntl, json, os, shlex, shutil, subprocess, sys, tempfile, time
+from pathlib import Path
+
+os.umask(0o077)
+os.environ.pop("TMUX", None)
+os.environ.pop("TMUX_PANE", None)
+root = Path.home()/".local/state/sora-session"
+plugin = Path.home()/".tmux/plugins/tmux-resurrect/scripts"
+
+def run(*args, check=True):
+    return subprocess.run(args, text=True, capture_output=True, check=check).stdout.strip()
+
+def tm(*args, **kw):
+    return run("tmux", *args, **kw)
+
+def sessions():
+    return tm("ls", "-F", "#{session_name}", check=False).splitlines()
+
+def resurrect(action, folder):
+    options = {"@resurrect-dir": str(folder), "@resurrect-never-overwrite": "on"}
+    old = {k: tm("show", "-gqv", k) for k in options}
+    try:
+        for k,v in options.items():
+            tm("set", "-g", k, v)
+        context = tm("display-message","-p","#{socket_path},#{pid},0")
+        run("env","TMUX="+context,plugin/(action+".sh"), "quiet")
+    finally:
+        for k,v in old.items():
+            if v:
+                tm("set", "-g", k, v)
+            else:
+                tm("set", "-gu", k)
+
+def windows():
+    clients = {}
+    for line in tm("list-clients","-F","#{client_pid} #{client_session}",check=False).splitlines():
+        pid, name = line.split(" ",1)
+        while int(pid)>1:
+            clients.setdefault(int(pid), name)
+            try:
+                pid = Path("/proc",pid,"stat").read_text().rsplit(")",1)[1].split()[1]
+            except OSError:
+                break
+    for c in json.loads(run("hyprctl","clients","-j")):
+        if not c["mapped"] or c["workspace"]["id"] == -1:
+            continue
+        pid = c["pid"]
+        ws = c["workspace"]["name"]
+        if c["workspace"]["id"] < 0 and not ws.startswith("special"):
+            ws = "name:"+ws
+        app = c["initialClass"] or c["class"]
+        row = dict(app=app, workspace=ws, session=clients.get(pid), floating=c["floating"],
+                   size=c["size"], at=c["at"], fullscreen=c["fullscreen"])
+        try:
+            row["exe"] = os.readlink(f"/proc/{pid}/exe")
+            if app == "kitty":
+                for child in Path(f"/proc/{pid}/task/{pid}/children").read_text().split():
+                    if Path(f"/proc/{child}/comm").read_text().strip() in ("bash","zsh","fish","sh"):
+                        row["cwd"] = os.readlink(f"/proc/{child}/cwd")
+                        break
+        except OSError:
+            pass
+        yield row
+
+def save():
+    rows = list(windows())
+    names = sessions()
+    if not rows and not names:
+        return "Nothing open. Previous save kept."
+    folder = Path(tempfile.mkdtemp(dir=root))
+    if names:
+        resurrect("save",folder)
+        if not (folder/"last").is_file():
+            raise RuntimeError("tmux snapshot missing")
+    (folder/"windows.json").write_text(json.dumps(dict(windows=rows,sessions=names)))
+    pointer = root/"current"
+    previous = pointer.resolve() if pointer.is_symlink() else None
+    temp = root/"next"
+    temp.unlink(missing_ok=True)
+    temp.symlink_to(folder.name)
+    temp.replace(pointer)
+    if previous and previous.parent == root and previous.name.startswith("tmp"):
+        shutil.rmtree(previous,ignore_errors=True)
+    return f"Saved {len(rows)} windows and {len(names)} tmux sessions"
+
+def launch(row):
+    exe = row.get("exe","")
+    if not os.path.isfile(exe):
+        return False
+    args = [exe]
+    if row["session"]:
+        args = ["kitty","tmux","attach-session","-t","="+row["session"]]
+    elif row["app"] == "kitty" and os.path.isdir(row.get("cwd","")):
+        args += ["--directory",row["cwd"]]
+    elif row["app"].lower() in ("firefox","chromium","google-chrome"):
+        args += ["--new-window","about:blank"]
+    elif Path(exe).name in ("electron","python","python3","java","bash","sh"):
+        return False
+    rules = {"workspace":row["workspace"]+" silent"}
+    if row["floating"]:
+        rules.update(float=True, size="%s %s"%tuple(row["size"]),move="%s %s"%tuple(row["at"]))
+    if row["fullscreen"] == 2:
+        rules["fullscreen"] = True
+    lua = ", ".join(k+"="+json.dumps(v,ensure_ascii=False) for k,v in rules.items())
+    cmd = json.dumps(shlex.join(args),ensure_ascii=False)
+    return run("hyprctl","dispatch",f"hl.dsp.exec_cmd({cmd}, {{{lua}}})") == "ok"
+
+def restore():
+    folder = (root/"current").resolve()
+    if not (folder/"windows.json").exists():
+        return "No saved workspace yet"
+    data = json.loads((folder/"windows.json").read_text())
+    live = sessions()
+    if set(data["sessions"])-set(live):
+        helper = "sora-bootstrap-"+str(os.getpid())
+        tm("new-session","-d","-s",helper)
+        try:
+            resurrect("restore",folder)
+        finally:
+            tm("kill-session","-t","="+helper,check=False)
+    live = sessions()
+    existing = list(windows())
+    launched, failed = 0, []
+    for row in data["windows"]:
+        match = next((w for w in existing if all(w[k]==row[k] for k in ("workspace","app","session"))),None)
+        if match:
+            existing.remove(match)
+        elif (row["session"] and row["session"] not in live) or not launch(row):
+            failed.append(row["app"])
+        else:
+            launched += 1
+            time.sleep(.25)
+    return f"Requested {launched} windows" + (" · Skipped "+", ".join(failed) if failed else "")
+
+if __name__ == "__main__":
+    root.mkdir(parents=True,exist_ok=True)
+    with (root/"lock").open("w") as lock:
+        try:
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            msg = {"save":save,"restore":restore}[sys.argv[1]]()
+        except BlockingIOError:
+            msg = "Session operation already running"
+        except Exception as exc:
+            run("notify-send","Workspace session",str(exc),check=False)
+            raise
+        print(msg)
+        run("notify-send","Workspace session",msg,check=False)

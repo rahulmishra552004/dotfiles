@@ -49,7 +49,7 @@ def matches(path):
 check("Plugin revisions", plugins, matches)
 installed = set(output("pacman", "-Qq").splitlines())
 check("Arch packages", (root / "setup/packages.txt").read_text().split(), installed.__contains__)
-check("Sora executables", "clip focus fuzzel lock monitor network power shot volume".split(),
+check("Sora executables", "clip focus fuzzel lock monitor network power session shot volume".split(),
       lambda name: os.access(home / ".local/bin" / ("sora-" + name), os.X_OK))
 units = "hypridle sora-arch sora-monitor sora-stats sora-clipboard@text sora-clipboard@image".split()
 check("Active desktop services", units, lambda unit: subprocess.run(
