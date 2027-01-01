@@ -67,6 +67,18 @@ end)
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 
+-- Prefer the integrated GPU only on machines with both named DRM devices.
+local function readable(path)
+    local file = io.open(path, "r")
+    if not file then return false end
+    file:close()
+    return true
+end
+local igpu, dgpu = "/dev/dri/intel-igpu", "/dev/dri/nvidia-dgpu"
+if readable(igpu) and readable(dgpu) then
+    hl.env("AQ_DRM_DEVICES", igpu .. ":" .. dgpu)
+end
+
 -----------------------
 ----- PERMISSIONS -----
 -----------------------

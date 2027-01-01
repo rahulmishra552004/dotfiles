@@ -21,6 +21,8 @@ battery,adapter=supply('Battery'),supply('Mains')
 dev=os.stat('/').st_dev
 diskstats=f'/sys/dev/block/{os.major(dev)}:{os.minor(dev)}/stat'
 model=next((line.split(':',1)[1].strip() for line in read('/proc/cpuinfo').splitlines() if line.startswith('model name')), 'CPU')
+model=model.split(' Gen ')[-1].replace('(R)','').replace('(TM)','')
+gpu_clock=next(iter(glob('/sys/class/drm/card*/gt_act_freq_mhz')),None)
 def snapshot():
     cpus=[]
     for line in read('/proc/stat').splitlines():
@@ -81,7 +83,7 @@ def render(old,new):
     for a in range(1,half+1):
         def core(i):return paint(grey,f'{i-1:02} ')+graph(load[i],9)+paint(white,f'{load[i]:4.0f}%')
         lines.append(core(a)+' '*(width-34)+(core(a+half) if a+half<len(load) else ''))
-    row('Intel GPU clock',read('/sys/class/drm/card1/gt_act_freq_mhz','—')+' MHz')
+    if gpu_clock:row('Intel GPU clock',read(gpu_clock,'—')+' MHz')
     section(3,'MEMORY',lilac)
     row('Used / total',f'{mem["MemTotal"]-mem["MemAvailable"]:.2f} / {mem["MemTotal"]:.2f} GiB')
     for label,key in [('Available','MemAvailable'),('Page cache','Cached'),('Buffers','Buffers'),('Shared','Shmem')]:
@@ -93,15 +95,18 @@ def render(old,new):
     zram=read('/sys/block/zram0/mm_stat').split()
     if zram:row('ZRAM physical use',f'{int(zram[2])/1048576:.1f} MiB')
     section(4,'BATTERY',ice)
-    row('Charge',b.get('CAPACITY','—')+'%  /  '+b.get('STATUS','—'))
-    row('Source','AC adapter' if read(adapter+'/online')=='1' else 'Battery')
-    row('Charge mode',b.get('CHARGE_TYPES','—'))
-    row('Design capacity',f'{design:.1f} Wh')
-    row('Capacity lost',f'{design-full:.2f} Wh')
-    row('Energy / full',f'{energy:.2f} / {full:.2f} Wh')
-    row('Health',f'{100*full/(design or float("nan")):.1f}%')
-    row('Cycles',b.get('CYCLE_COUNT','—'))
-    row('Voltage / power',f'{unit("VOLTAGE_NOW"):.2f} V  /  {power:.1f} W')
+    if not b:
+        row('Battery','Not detected')
+    else:
+        row('Charge',b.get('CAPACITY','—')+'%  /  '+b.get('STATUS','—'))
+        row('Source','AC adapter' if read(adapter+'/online')=='1' else 'Battery')
+        row('Charge mode',b.get('CHARGE_TYPES','—'))
+        row('Design capacity',f'{design:.1f} Wh')
+        row('Capacity lost',f'{design-full:.2f} Wh')
+        row('Energy / full',f'{energy:.2f} / {full:.2f} Wh')
+        row('Health',f'{100*full/(design or float("nan")):.1f}%')
+        row('Cycles',b.get('CYCLE_COUNT','—'))
+        row('Voltage / power',f'{unit("VOLTAGE_NOW"):.2f} V  /  {power:.1f} W')
     section(5,'STORAGE',lilac)
     row('Root filesystem',f'{disk.used/2**30:.1f} / {disk.total/2**30:.1f} GiB')
     row('Free space',f'{disk.free/2**30:.1f} GiB')
