@@ -1,0 +1,11 @@
+*.bak
+*.bak.*
+*.swp
+*~
+__pycache__/
+.bash_history
+.gitconfig
+.env
+.env.*
+*.pem
+*.key

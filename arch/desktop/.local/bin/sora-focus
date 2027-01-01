@@ -1,0 +1,42 @@
+#!/bin/bash
+# Match the focused Kitty to its attached tmux client, even across sessions.
+case "$1" in
+ h) dir=left; flag=L;;
+ j) dir=down; flag=D; side=bottom;;
+ k) dir=up; flag=U; side=top;;
+ l) dir=right; flag=R;;
+ *) exit 2;;
+esac
+focus_window() {
+    local opts=()
+    # Long-running tmux servers may still refer to a previous login.
+    if [[ ! -S "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock" ]] ||
+       ! hyprctl -j activewindow 2>/dev/null | grep -q '"pid"'; then
+        opts=(-i 0)
+    fi
+    exec hyprctl "${opts[@]}" dispatch "hl.dsp.focus({direction='$dir'})"
+}
+if [[ $2 == edge ]]; then
+    focus_window
+fi
+[[ $2 =~ ^[0-9]+$ ]] || exit 2
+while read -r client pane cmd mode edge zoom; do
+    [[ -r /proc/$client/status ]] || continue
+    parent=$(awk '/^PPid:/{print $2}' "/proc/$client/status")
+    for depth in 1 2 3 4; do
+        [[ $parent == "$2" || $parent -le 1 ]] && break
+        parent=$(awk '/^PPid:/{print $2}' "/proc/$parent/status" 2>/dev/null)
+    done
+    [[ $parent == "$2" ]] || continue
+    if [[ $mode == 0 && $cmd =~ ^(nvim|vim|vi|view|vimdiff|nvimdiff)$ ]]; then
+        exec tmux send-keys -t "$pane" "C-$1"
+    fi
+    if [[ $edge == 0 && $zoom == 0 ]]; then
+        exec tmux select-pane -t "$pane" "-$flag"
+    fi
+    focus_window
+done < <(tmux list-clients -F "#{client_pid} #{pane_id} #{pane_current_command} #{pane_in_mode} #{pane_at_${side:-$dir}} #{window_zoomed_flag}" 2>/dev/null)
+if pgrep -P "$2" -x nvim >/dev/null; then
+    exec hyprctl dispatch "hl.dsp.send_shortcut({mods='CTRL', key='$1', window='pid:$2'})"
+fi
+focus_window

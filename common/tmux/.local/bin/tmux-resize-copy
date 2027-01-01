@@ -1,0 +1,75 @@
+#!/usr/bin/python3
+"""Recover a copy-mode line if a resize redraw jumps to history start."""
+import fcntl, os, subprocess, sys, time
+
+window = sys.argv[1]
+def tmux(*args):
+    return subprocess.check_output(['tmux', *args], text=True, stderr=subprocess.DEVNULL)
+
+def panes():
+    fmt = '#{pane_id} #{pane_mode} #{refresh_active} #{copy_position_limit} #{copy_position} #{copy_cursor_y} #{pane_height} #{pane_current_command}'
+    for row in tmux('list-panes','-t',window,'-F',fmt).splitlines():
+        fields = row.split()
+        if len(fields) == 8 and fields[1:3] == ['copy-mode','1']:
+            p, _, _, limit, pos, y, height, cmd = fields
+            yield p, (int(limit)-int(pos)+int(y), int(pos)+int(height)-1-int(y), cmd)
+
+def send(p,*args):
+    tmux('send-keys','-t',p,*args)
+
+def restore(p, distance, line):
+    rows = tmux('capture-pane','-pt',p,'-S','-').splitlines()
+    target = max(0,len(rows)-1-distance)
+    # Prefer an exact row, then a distinctive fragment of rewrapped text.
+    for fragment in (line, line[-24:]):
+        if not fragment:
+            continue
+        hits = [i for i,r in enumerate(rows) if r.strip()==fragment or
+                (len(fragment)>=12 and fragment in r)]
+        if hits:
+            target = min(hits,key=lambda i: abs(i-target))
+            break
+    if target:
+        send(p,'-X','-N',str(target),'cursor-down')
+        send(p,'-X','scroll-middle')
+
+def main():
+    # Concurrent layout events must not replace the original anchor.
+    lock = open(os.path.join(os.environ['XDG_RUNTIME_DIR'], 'tmux-resize-'+os.environ['TMUX'].split(',')[-2]+'-'+window), 'a')
+    try:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except BlockingIOError:
+        return
+    # tmux expands numeric coordinates before starting this process.
+    prior = {}
+    for item in sys.argv[2:]:
+        pane, pos, y, height, limit = item.split(':')
+        if pos and y and limit and int(limit)-int(pos)+int(y)>0:
+            prior[pane] = int(pos)+int(height)-1-int(y)
+    anchors = {}
+    for p,(index,distance,cmd) in panes():
+        if index and cmd == 'codex':
+            anchors[p] = distance, tmux('display','-pt',p,'#{copy_cursor_line}').strip()
+        elif not index and p in prior and cmd == 'codex':
+            anchors[p] = prior[p], ''
+    time.sleep(.1)
+    for p,(index,distance,cmd) in panes():
+        if index and distance:
+            send(p,'-X','scroll-middle')
+    for _ in range(12):
+        if not anchors:
+            break
+        current = dict(panes())
+        for p in list(anchors):
+            if p not in current:
+                del anchors[p]
+            elif current[p][0] == 0:
+                restore(p,*anchors.pop(p))
+        if not anchors:
+            break
+        time.sleep(.1)
+
+try:
+    main()
+except subprocess.CalledProcessError:
+    pass  # The pane or window closed.

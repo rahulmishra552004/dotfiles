@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Copy tmux selections to the Wayland clipboard, undoing app-side line wrapping.
+
+TUI apps (Claude Code, vim, ...) wrap long text themselves, so tmux stores the
+wrap points as real newlines. This rejoins a line onto the previous one when
+the previous line was full, i.e. the next line's first word would not have fit
+on it. Short lines (code, lists, deliberate breaks) are left alone.
+
+Usage: tmux-copy [PANE_WIDTH [START_X]]   (no width = copy raw, only tidy whitespace)
+START_X is the column the selection starts at, so a first line taken from
+mid-row is measured at its real on-screen length.
+"""
+import shutil
+import subprocess
+import sys
+
+MARGIN = 6  # apps wrap a few columns before the pane edge (padding, borders)
+
+
+def unwrap(lines, width, start_x=0):
+    out = []
+    prev_len = 0  # on-screen length of the last physical row in out[-1]
+    for i, line in enumerate(lines):
+        line_len = len(line) + (start_x if i == 0 else 0)
+        word = line.lstrip().split(" ", 1)[0]
+        if (
+            width
+            and out
+            and out[-1].strip()
+            and line.strip()
+            and prev_len + 1 + len(word) > width - MARGIN
+        ):
+            out[-1] = out[-1] + " " + line.lstrip()
+        else:
+            out.append(line)
+        prev_len = line_len
+    return out
+
+
+def dedent(lines, skip_first=False):
+    # A selection starting mid-row has no indent on line 1; don't let it veto the rest.
+    body = lines[1:] if skip_first and len(lines) > 1 else lines
+    indents = [len(l) - len(l.lstrip()) for l in body if l.strip()]
+    cut = min(indents, default=0)
+    return [l[cut:] if l[:cut].strip() == "" else l.lstrip() for l in lines]
+
+
+def main():
+    args = [int(a) if a.isdigit() else 0 for a in sys.argv[1:3]] + [0, 0]
+    width, start_x = args[0], args[1]
+    text = sys.stdin.read()
+    lines = [l.rstrip() for l in text.split("\n")]
+    lines = dedent(unwrap(lines, width, start_x), skip_first=start_x > 0)
+    result = "\n".join(lines).strip("\n")
+    if shutil.which("wl-copy"):
+        subprocess.run(["wl-copy"], input=result.encode("utf-8"), check=True)
+    else:
+        subprocess.run(["clip.exe"], input=result.encode("utf-16le"), check=True)
+
+
+if __name__ == "__main__":
+    main()
