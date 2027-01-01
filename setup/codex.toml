@@ -1,0 +1,10 @@
+[tui]
+alternate_screen = "never"
+screen_reader_detection_done = true
+status_line = ["five-hour-limit", "model-with-reasoning", "current-dir", "thread-name"]
+status_line_use_colors = true
+status_line_provider = { server = "sora-limits", tool = "statusline" }
+
+[mcp_servers.sora-limits]
+command = "/usr/bin/python3"
+args = ["-u", "@HOME@/.codex/statusline/sora.py"]

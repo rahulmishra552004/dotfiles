@@ -1,0 +1,24 @@
+#!/bin/bash
+set -eu
+menu=(fuzzel --dmenu --only-match --config="$HOME/.config/fuzzel/power.ini")
+items=('l    Lock' 's    Suspend' 'e    Log out' 'r    Restart' 'p    Power off' 'q    Cancel')
+status=0
+choice=$(printf '%s\n' "${items[@]}" | "${menu[@]}" \
+    --override=key-bindings.custom-1=l --override=key-bindings.custom-2=s \
+    --override=key-bindings.custom-3=e --override=key-bindings.custom-4=r \
+    --override=key-bindings.custom-5=p) || status=$?
+case $status in
+    0) ;;
+    10|11|12|13|14) choice=${items[status-10]} ;;
+    *) exit 0 ;;
+esac
+
+case $choice in
+    "${items[0]}") exec "$HOME/.local/bin/sora-lock" ;;
+    "${items[1]}") exec systemctl suspend ;;
+    "${items[2]}")
+        if command -v hyprshutdown >/dev/null; then exec hyprshutdown; fi
+        exec hyprctl dispatch 'hl.dsp.exit()' ;;
+    "${items[3]}") exec systemctl reboot ;;
+    "${items[4]}") exec systemctl poweroff ;;
+esac

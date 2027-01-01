@@ -30,6 +30,7 @@ vim.keymap.set("n", "K", "5k", { desc = "Up 5 lines" })
 vim.keymap.set("n", "n", "nzzzv", { desc = "Next search match and center" })
 vim.keymap.set("n", "N", "Nzzzv", { desc = "Previous search match and center" })
 vim.keymap.set("n", "<leader>w", "<cmd>write<cr>", { desc = "Save" })
+vim.keymap.set("n", "<leader>wq", "<cmd>wq<cr>", { desc = "Save and quit" })
 vim.keymap.set("n", "<leader>q", "<cmd>quit<cr>", { desc = "Quit" })
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "Clear search highlighting" })
 vim.opt.number = true

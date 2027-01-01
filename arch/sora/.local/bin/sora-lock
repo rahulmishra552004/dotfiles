@@ -1,0 +1,2 @@
+#!/bin/bash
+pgrep -u "$UID" -x hyprlock >/dev/null || exec hyprlock

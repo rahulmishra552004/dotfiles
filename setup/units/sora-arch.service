@@ -1,0 +1,12 @@
+[Unit]
+Description=Arch ASCII desktop terminal
+PartOf=graphical-session.target
+After=graphical-session-pre.target sora-monitor.service
+
+[Service]
+ExecStart=/usr/bin/kitten panel --class=sora-arch --layer=bottom --edge=none --margin-left=76 --margin-top=64 --columns=290px --lines=400px --exclusive-zone=0 --focus-policy=not-allowed --config=%h/.config/sora-monitor/arch.conf /bin/bash %h/.config/sora-monitor/arch.sh
+Restart=on-failure
+RestartSec=4
+
+[Install]
+WantedBy=graphical-session.target

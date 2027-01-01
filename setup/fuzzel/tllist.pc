@@ -1,0 +1,4 @@
+Name: tllist
+Description: local tllist
+Version: 1.1.0
+Cflags: -I${pcfiledir}/subprojects/tllist

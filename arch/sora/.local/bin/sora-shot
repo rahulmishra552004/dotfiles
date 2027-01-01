@@ -1,0 +1,18 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+dir="$HOME/Pictures/Screenshots"
+mkdir -p "$dir"
+args=()
+if [[ ${1:-} != full ]]; then
+    geometry=$(slurp -b 191b2188 -c 91b9daff -s abb7df22 -w 2) || exit 0
+    args=(-g "$geometry")
+fi
+if [[ ${1:-} == edit ]]; then
+    grim "${args[@]}" - | GTK_THEME=Adwaita:dark swappy -f -
+else
+    file="$dir/Screen-$(date +%Y%m%d-%H%M%S-%N).png"
+    grim "${args[@]}" "$file"
+    wl-copy --type image/png < "$file"
+    notify-send -t 2400 'Screenshot saved and copied' "Pictures/Screenshots/${file##*/}"
+fi

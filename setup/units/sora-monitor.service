@@ -1,0 +1,14 @@
+[Unit]
+Description=Sora desktop system monitor
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+
+[Service]
+ExecStart=%h/.local/bin/sora-monitor
+ExecStartPost=/usr/bin/sleep 1
+Restart=on-failure
+RestartSec=3
+Environment=GDK_BACKEND=wayland
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,21 @@
+@-moz-document url("about:newtab"), url("about:home") {
+  body {
+    --newtab-background-color: #191b21 !important;
+    --newtab-background-color-secondary: #25293c !important;
+    --newtab-text-primary-color: #edf6ff !important;
+    --newtab-text-secondary-color: #cad6eb !important;
+    --newtab-primary-action-background: #91b9da !important;
+    --newtab-element-hover-color: #303450 !important;
+    background: radial-gradient(ellipse at 50% 0%, #252a40, #191b21 65%) fixed !important;
+    color: #edf6ff !important;
+  }
+  .search-wrapper .search-handoff-button {
+    background-color: #10121c !important;
+    color: #cad6eb !important;
+    border: 1px solid #474c70 !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+  }
+  .top-site-outer .tile { background-color: #303450 !important; border-radius: 12px !important; }
+  .top-site-outer .title { color: #cad6eb !important; }
+}

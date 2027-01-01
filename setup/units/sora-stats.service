@@ -1,0 +1,12 @@
+[Unit]
+Description=Live desktop system statistics
+PartOf=graphical-session.target
+After=graphical-session-pre.target sora-monitor.service
+
+[Service]
+ExecStart=/usr/bin/kitten panel --class=sora-stats --layer=bottom --edge=none --margin-left=410 --margin-top=64 --columns=292px --lines=914px --exclusive-zone=0 --focus-policy=not-allowed --config=%h/.config/sora-monitor/stats.conf /usr/bin/python3 %h/.config/sora-monitor/stats.py
+Restart=on-failure
+RestartSec=4
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,10 +1,12 @@
 [mgr]
 
 prepend_keymap = [
+  { on = "q", run = "quit --no-cwd-file", desc = "Quit without changing shell directory" },
+  { on = "Q", run = [ "enter", "quit" ], desc = "Quit into highlighted folder or current directory" },
   { on = [ "l" ], run = "plugin smart-enter", desc = "Enter directory or open file" },
   { on = [ "H" ], run = "hidden toggle", desc = "Toggle hidden files" },
 
-  { on = [ "g", "d" ], run = "cd ~/projects/ecommerce_project", desc = "Go to ecommerce project" },
+  { on = [ "g", "p" ], run = "cd ~/projects", desc = "Go to projects" },
 
   { on = [ "g", "h" ], run = "cd ~", desc = "Go home" },
 

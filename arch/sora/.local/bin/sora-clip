@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+db="${XDG_RUNTIME_DIR:?}/sora-clipboard.db"
+history() { cliphist -db-path "$db" -max-items 100 "$@"; }
+case ${1:-pick} in
+   store)
+       [[ ${CLIPBOARD_STATE:-data} == data ]] || exit 0
+       history store ;;
+   clear)
+       history wipe
+       wl-copy --clear
+       notify-send -t 1800 'Clipboard history cleared' ;;
+   pick)
+       if [[ ! -s $db ]] || ! history list | grep . >/dev/null; then
+           notify-send -t 2000 'Clipboard history is empty'
+           exit 0
+       fi
+       choice=$(history list | "$HOME/.local/bin/sora-fuzzel" --dmenu --with-nth=2 --match-nth=2 --config="$HOME/.config/fuzzel/clipboard.ini") || exit 0
+       [[ -n $choice ]] || exit 0
+       history decode <<< "$choice" | wl-copy ;;
+esac

@@ -1,0 +1,9 @@
+lazy.nvim https://github.com/folke/lazy.nvim.git
+mason-lspconfig.nvim https://github.com/mason-org/mason-lspconfig.nvim.git
+mason.nvim https://github.com/mason-org/mason.nvim.git
+nvim-lspconfig https://github.com/neovim/nvim-lspconfig.git
+plenary.nvim https://github.com/nvim-lua/plenary.nvim.git
+render-markdown.nvim https://github.com/MeanderingProgrammer/render-markdown.nvim.git
+vim-jsx-pretty https://github.com/MaxMEllon/vim-jsx-pretty.git
+vim-tmux-navigator https://github.com/christoomey/vim-tmux-navigator.git
+yazi.nvim https://github.com/mikavilpas/yazi.nvim.git

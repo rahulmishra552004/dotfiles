@@ -1,0 +1,6 @@
+[SddmGreeterTheme]
+Name=Sora Minimal
+QtVersion=6
+MainScript=Main.qml
+Theme-Id=sora-minimal
+Theme-API=2.0

@@ -1,0 +1,2 @@
+#!/bin/sh
+exec kitty --class sora-network --title Network --config "$HOME/.config/kitty/network.conf" -e nmtui

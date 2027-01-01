@@ -1,0 +1,22 @@
+* {
+  font-family: "IosevkaTerm Nerd Font Mono";
+  font-size: 14px;
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+window#waybar { background: rgba(5, 6, 15, 0.90); color: #cad6eb; }
+#workspaces button { color: #91a3c5; padding: 0 7px; background: transparent; }
+#workspaces button:hover { background: #303450; color: #edf6ff; }
+#workspaces button.active { background: #91b9da; color: #05060f; }
+#clock { color: #b8dbfa; font-weight: bold; }
+#pulseaudio, #network, #battery { padding: 0 5px; }
+#network { color: #abb7df; }
+#battery.charging { color: #99ceef; }
+#battery.critical { color: #ff9fae; }
+tooltip { background: #15182a; color: #edf6ff; padding: 5px; }

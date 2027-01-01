@@ -1,0 +1,51 @@
+/* Sora — Firefox interface */
+:root {
+  --sora-ink: #191b21;
+  --sora-night: #10121c;
+  --sora-hover: #303450;
+  --sora-blue: #91b9da;
+  --sora-text: #edf6ff;
+  --toolbar-bgcolor: var(--sora-ink) !important;
+  --toolbar-color: #cad6eb !important;
+  --toolbarbutton-icon-fill: #b8dbfa !important;
+  --toolbarbutton-hover-background: var(--sora-hover) !important;
+  --toolbarbutton-active-background: #474c70 !important;
+  --toolbarbutton-border-radius: 7px !important;
+  --toolbar-field-background-color: var(--sora-night) !important;
+  --toolbar-field-focus-background-color: var(--sora-night) !important;
+  --toolbar-field-color: var(--sora-text) !important;
+  --toolbar-field-focus-color: var(--sora-text) !important;
+  --toolbar-field-focus-border-color: var(--sora-blue) !important;
+  --toolbox-bgcolor: var(--sora-night) !important;
+  --toolbox-textcolor: #cad6eb !important;
+  --tab-selected-bgcolor: var(--sora-hover) !important;
+  --tab-selected-textcolor: var(--sora-text) !important;
+  --tab-border-radius: 8px !important;
+  --focus-outline-color: var(--sora-blue) !important;
+  --urlbarView-highlight-background: var(--sora-hover) !important;
+  --urlbarView-highlight-color: var(--sora-text) !important;
+  --urlbarView-url-color: #99ceef !important;
+}
+#navigator-toolbox { border-bottom: 1px solid #303450 !important; }
+:root:not([privatebrowsingmode]) #TabsToolbar { background-color: #10121c !important; color: #cad6eb !important; }
+#nav-bar, #PersonalToolbar { background-color: #191b21 !important; }
+.tabbrowser-tab:is([selected],[visuallyselected]) .tab-background {
+  background: #303450 !important;
+  box-shadow: inset 0 -2px #91b9da !important;
+  outline: none !important;
+}
+.tabbrowser-tab:not([selected]):hover .tab-background { background-color: #22263a !important; }
+#urlbar-background, #searchbar {
+  background-color: #10121c !important;
+  border-radius: 10px !important;
+  border: 1px solid #303450 !important;
+}
+#urlbar[focused] #urlbar-background { border-color: #91b9da !important; outline: none !important; }
+.urlbarView-row[selected] .urlbarView-row-inner { background-color: #303450 !important; color: #edf6ff !important; }
+panel, menupopup {
+  --panel-background: #191b21 !important;
+  --panel-color: #edf6ff !important;
+  --panel-border-color: #474c70 !important;
+  --panel-border-radius: 10px !important;
+  --panel-item-hover-bgcolor: #303450 !important;
+}

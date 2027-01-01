@@ -1,0 +1,86 @@
+{
+  "height": 20,
+  "spacing": 8,
+  "modules-left": [
+    "hyprland/workspaces"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "pulseaudio",
+    "network",
+    "battery"
+  ],
+  "clock": {
+    "format": "{0:%a %d %b}<span letter_spacing='2294'>   </span>{0:%H:%M}"
+  },
+  "pulseaudio": {
+    "format": "<span font_family='IosevkaTerm Nerd Font' size='108%'>{icon}</span><span letter_spacing='2294'> </span>{volume}%",
+    "format-muted": "<span font_family='IosevkaTerm Nerd Font' size='108%'>󰖁</span><span letter_spacing='2294'> </span>Muted",
+    "on-click": "~/.local/bin/sora-volume",
+    "format-icons": [
+      "",
+      "",
+      ""
+    ]
+  },
+  "network": {
+    "format-wifi": "<span font_family='IosevkaTerm Nerd Font' size='108%'></span><span letter_spacing='2294'> </span>{essid}",
+    "format-ethernet": "<span font_family='IosevkaTerm Nerd Font' size='108%'>󰈀</span><span letter_spacing='2294'> </span>LAN",
+    "format-disconnected": "<span font_family='IosevkaTerm Nerd Font' size='108%'>󰖪</span><span letter_spacing='2294'> </span>Offline",
+    "on-click": "~/.local/bin/sora-network"
+  },
+  "battery": {
+    "format": "<span font_family='IosevkaTerm Nerd Font' size='108%'>{icon}</span><span letter_spacing='2294'> </span>{capacity}%",
+    "format-charging": "<span font_family='IosevkaTerm Nerd Font' size='108%'>{icon}</span><span letter_spacing='2294'> </span>{capacity}%",
+    "states": {
+      "critical": 15
+    },
+    "format-icons": {
+      "default": [
+        "󰂎",
+        "󰁺",
+        "󰁻",
+        "󰁼",
+        "󰁽",
+        "󰁾",
+        "󰁿",
+        "󰂀",
+        "󰂁",
+        "󰂂",
+        "󰁹"
+      ],
+      "charging": [
+        "󰢟",
+        "󰢜",
+        "󰂆",
+        "󰂇",
+        "󰂈",
+        "󰢝",
+        "󰂉",
+        "󰢞",
+        "󰂊",
+        "󰂋",
+        "󰂅"
+      ],
+      "plugged": [
+        "󰢟",
+        "󰢜",
+        "󰂆",
+        "󰂇",
+        "󰂈",
+        "󰢝",
+        "󰂉",
+        "󰢞",
+        "󰂊",
+        "󰂋",
+        "󰂅"
+      ]
+    },
+    "full-at-plugged": true,
+    "format-plugged": "<span font_family='IosevkaTerm Nerd Font' size='108%'>{icon}</span><span letter_spacing='2294'> </span>{capacity}%",
+    "tooltip-format": "{capacity}% — {timeTo}"
+  },
+  "position": "bottom"
+}

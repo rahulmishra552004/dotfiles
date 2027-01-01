@@ -1,0 +1,10 @@
+[Default]
+save_dir=$HOME/Pictures/Screenshots
+save_filename_format=Annotated-%Y%m%d-%H%M%S.png
+show_panel=true
+show_decorations=false
+text_font=IosevkaTerm Nerd Font Mono
+text_size=14
+line_size=4
+custom_color=rgba(145,185,218,1)
+auto_save=false

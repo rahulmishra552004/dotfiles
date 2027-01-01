@@ -22,7 +22,8 @@ if [[ ${2-} == --plugins ]]; then
 import json, os, subprocess
 from pathlib import Path
 home = Path.home()
-pack = Path(os.environ.get("XDG_DATA_HOME") or home / ".local/share") / "nvim/site/pack/core/opt"
+nvim = Path(os.environ.get("XDG_DATA_HOME") or home / ".local/share") / "nvim"
+pack = nvim / "site/pack/core/opt"
 plugins = json.loads(Path("common/nvim/.config/nvim/nvim-pack-lock.json").read_text())["plugins"]
 def install(path, url, rev):
     if path.exists():
@@ -34,6 +35,10 @@ def install(path, url, rev):
     subprocess.run(["git", "-C", str(path), "checkout", "--detach", rev], check=True)
 for name, spec in plugins.items():
     install(pack / name, spec["src"], spec["rev"])
+lazy = json.loads(Path("common/nvim/.config/nvim/lazy-lock.json").read_text())
+for line in Path("lazy-plugins.txt").read_text().splitlines():
+    name, url = line.split()
+    install(nvim / "lazy" / name, url, lazy[name]["commit"])
 for line in Path("tmux-plugins.lock").read_text().splitlines():
     repo, rev = line.split()
     install(home / ".tmux/plugins" / repo.split("/")[-1], "https://github.com/" + repo, rev)

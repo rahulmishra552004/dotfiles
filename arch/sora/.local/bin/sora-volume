@@ -1,0 +1,2 @@
+#!/bin/sh
+exec kitty --class sora-volume --title Volume --config "$HOME/.config/kitty/volume.conf" -e wiremix --tab output

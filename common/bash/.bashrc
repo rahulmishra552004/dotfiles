@@ -67,3 +67,24 @@ fi
 if command -v zoxide >/dev/null; then
     eval "$(zoxide init bash)"
 fi
+
+# Let Yazi's Q change the directory of this shell.
+yazi() {
+    local arg tmp cwd status
+    for arg in "$@"; do
+        case "$arg" in
+            --cwd-file|--cwd-file=*|--chooser-file|--chooser-file=*)
+                command yazi "$@"
+                return ;;
+        esac
+    done
+    tmp=$(mktemp) || return 1
+    command yazi "$@" --cwd-file="$tmp"
+    status=$?
+    if (( status == 0 )) && [[ -s $tmp ]]; then
+        IFS= read -r -d '' cwd < "$tmp" || :
+        builtin cd -- "$cwd" || status=$?
+    fi
+    rm -f -- "$tmp"
+    return "$status"
+}
