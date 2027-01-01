@@ -1,0 +1,14 @@
+[mgr]
+
+prepend_keymap = [
+  { on = [ "l" ], run = "plugin smart-enter", desc = "Enter directory or open file" },
+  { on = [ "H" ], run = "hidden toggle", desc = "Toggle hidden files" },
+
+  { on = [ "g", "d" ], run = "cd ~/projects/ecommerce_project", desc = "Go to ecommerce project" },
+
+  { on = [ "g", "h" ], run = "cd ~", desc = "Go home" },
+
+  { on = [ "<C-u>" ], run = "arrow -50%", desc = "Half page up" },
+
+  { on = [ "<C-d>" ], run = "arrow 50%", desc = "Half page down" },
+]

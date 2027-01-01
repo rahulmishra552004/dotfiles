@@ -1,0 +1,89 @@
+[mgr]
+cwd = { fg = "#C1C88D" }
+
+hovered = { fg = "#202020", bg = "#C1C88D", bold = true }
+preview_hovered = { underline = true }
+
+find_keyword = { fg = "#DEBF7C", bold = true }
+find_position = { fg = "#AA9AAC" }
+
+marker_selected = { fg = "#C1C88D", bg = "#C1C88D" }
+marker_copied = { fg = "#A2A970", bg = "#A2A970" }
+marker_cut = { fg = "#C34143", bg = "#C34143" }
+
+border_style = { fg = "#303030" }
+
+
+[filetype]
+rules = [
+  { url = "*/", fg = "#C1C88D" },
+
+  { mime = "text/*", fg = "#FEFEFE" },
+
+  { mime = "image/*", fg = "#AA9AAC" },
+  { mime = "video/*", fg = "#DEBF7C" },
+  { mime = "audio/*", fg = "#A2A970" },
+
+  { mime = "application/json", fg = "#E3D896" },
+  { mime = "application/zip", fg = "#8B9698" },
+  { mime = "application/x-tar", fg = "#8B9698" },
+
+  { url = "*", fg = "#FEFEFE" },
+]
+
+
+[tabs]
+active = { fg = "#FEFEFE", bg = "#40474F", bold = true }
+inactive = { fg = "#A09998", bg = "#212121" }
+
+
+[mode]
+normal_main = { fg = "#202020", bg = "#C1C88D", bold = true }
+normal_alt = { fg = "#FEFEFE", bg = "#303030" }
+
+select_main = { fg = "#202020", bg = "#A2A970", bold = true }
+select_alt = { fg = "#FEFEFE", bg = "#303030" }
+
+unset_main = { fg = "#202020", bg = "#AA9AAC", bold = true }
+unset_alt = { fg = "#FEFEFE", bg = "#303030" }
+
+
+[status]
+overall = { fg = "#FEFEFE", bg = "#34383C" }
+
+perm_type = { fg = "#C1C88D" }
+perm_read = { fg = "#E3D896" }
+perm_write = { fg = "#DEBF7C" }
+perm_exec = { fg = "#A2A970" }
+perm_sep = { fg = "#6F7B68" }
+
+progress_label = { fg = "#FEFEFE", bold = true }
+progress_normal = { fg = "#C1C88D", bg = "#303030" }
+progress_error = { fg = "#C34143", bg = "#303030" }
+
+
+[input]
+border = { fg = "#303030" }
+title = { fg = "#FFFEDB" }
+value = { fg = "#FEFEFE" }
+selected = { reversed = true }
+
+
+[confirm]
+border = { fg = "#303030" }
+title = { fg = "#FFFEDB" }
+content = { fg = "#FEFEFE" }
+
+
+[tasks]
+border = { fg = "#303030" }
+title = { fg = "#FFFEDB" }
+hovered = { fg = "#FEFEFE", bg = "#454545" }
+
+
+[help]
+on = { fg = "#C1C88D" }
+run = { fg = "#AA9AAC" }
+desc = { fg = "#8B9698" }
+hovered = { fg = "#FEFEFE", bg = "#454545" }
+footer = { fg = "#6F7B68", bg = "#202020" }

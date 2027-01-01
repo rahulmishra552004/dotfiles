@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+
+<plist version="1.0">
+<dict>
+  <key>name</key>
+  <string>Custom</string>
+
+  <key>settings</key>
+  <array>
+
+    <dict>
+      <key>settings</key>
+      <dict>
+        <key>background</key>
+        <string>#202020</string>
+
+        <key>foreground</key>
+        <string>#FEFEFE</string>
+
+        <key>caret</key>
+        <string>#FEFEFE</string>
+
+        <key>selection</key>
+        <string>#454545</string>
+      </dict>
+    </dict>
+
+    <dict>
+      <key>scope</key>
+      <string>comment</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#6F7B68</string>
+      </dict>
+    </dict>
+
+    <dict>
+      <key>scope</key>
+      <string>string</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#A2A970</string>
+      </dict>
+    </dict>
+
+    <dict>
+      <key>scope</key>
+      <string>constant.numeric, constant.language</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#6F7B68</string>
+      </dict>
+    </dict>
+
+    <dict>
+      <key>scope</key>
+      <string>keyword, storage</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#CCCCCC</string>
+      </dict>
+    </dict>
+
+    <dict>
+      <key>scope</key>
+      <string>entity.name.function, support.function</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#AA9AAC</string>
+      </dict>
+    </dict>
+
+    <dict>
+      <key>scope</key>
+      <string>variable, variable.parameter</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#8B9698</string>
+      </dict>
+    </dict>
+
+    <dict>
+      <key>scope</key>
+      <string>entity.name.type, support.type, storage.type</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#E3D896</string>
+      </dict>
+    </dict>
+
+    <dict>
+      <key>scope</key>
+      <string>keyword.operator</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#DEBF7C</string>
+      </dict>
+    </dict>
+
+    <dict>
+      <key>scope</key>
+      <string>invalid, invalid.illegal</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#C34143</string>
+      </dict>
+    </dict>
+
+  </array>
+</dict>
+</plist>
